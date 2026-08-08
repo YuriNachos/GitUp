@@ -33,6 +33,9 @@ extern "C" {
 
 NSError* GCNewError(NSInteger code, NSString* message);
 
+// Returns "baseMessage" unchanged when "transportMessages" is nil, empty, or only whitespace; otherwise returns "<baseMessage>\n<trimmed transportMessages>". Used to surface the remote's sideband explanation (e.g. "remote: Write access to repository not granted.") alongside the libgit2 status when a push or fetch fails.
+NSString* GCMessageByAppendingTransportMessages(NSString* baseMessage, NSString* transportMessages);
+
 const char* GCGitPathFromFileSystemPath(NSString* string);
 NSString* GCFileSystemPathFromGitPath(const char* string);
 

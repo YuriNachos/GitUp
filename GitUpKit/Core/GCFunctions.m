@@ -37,6 +37,14 @@ NSError* GCNewPosixError(int code, NSString* message) {
                          userInfo:@{NSLocalizedDescriptionKey : message}];
 }
 
+NSString* GCMessageByAppendingTransportMessages(NSString* baseMessage, NSString* transportMessages) {
+  NSString* trimmedTransportMessages = [transportMessages stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  if (trimmedTransportMessages.length == 0) {
+    return baseMessage;
+  }
+  return [NSString stringWithFormat:@"%@\n%@", baseMessage, trimmedTransportMessages];
+}
+
 NSString* GCGitOIDToSHA1(const git_oid* oid) {
   if (git_oid_iszero(oid)) {
     return nil;

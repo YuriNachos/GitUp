@@ -19,6 +19,8 @@
 
 #import "GCTestCase.h"
 
+#import <GitUpKit/GCFunctions.h>
+
 @implementation GCSingleCommitRepositoryTests (GCRemote)
 
 // TODO: Test -setPushURL:forRemote:error:
@@ -268,6 +270,25 @@
 
   // Destroy bare local repo
   [self destroyLocalRepository:bare];
+}
+
+- (void)testTransportMessageCombining_includesSidebandWhenPresent {
+  NSString* message = GCMessageByAppendingTransportMessages(@"unexpected HTTP status code: 403", @"remote: Write access to repository not granted.\n");
+  XCTAssertEqualObjects(message, @"unexpected HTTP status code: 403\nremote: Write access to repository not granted.");
+}
+
+- (void)testTransportMessageCombining_unchangedWhenEmpty {
+  NSString* baseMessage = @"unexpected HTTP status code: 403";
+  XCTAssertEqualObjects(GCMessageByAppendingTransportMessages(baseMessage, nil), baseMessage);
+  XCTAssertEqualObjects(GCMessageByAppendingTransportMessages(baseMessage, @""), baseMessage);
+  XCTAssertEqualObjects(GCMessageByAppendingTransportMessages(baseMessage, @"   "), baseMessage);
+}
+
+- (void)testTransportMessageCombining_trimsWhitespace {
+  NSString* baseMessage = @"unexpected HTTP status code: 403";
+  NSString* message = GCMessageByAppendingTransportMessages(baseMessage, @"remote: Write access to repository not granted.\n\n");
+  XCTAssertTrue([message hasSuffix:@"remote: Write access to repository not granted."]);
+  XCTAssertEqualObjects(GCMessageByAppendingTransportMessages(baseMessage, @"\n\t  \n"), baseMessage);
 }
 
 @end

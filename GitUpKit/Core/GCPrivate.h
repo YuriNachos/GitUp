@@ -248,6 +248,7 @@ extern int git_submodule_foreach_block(git_repository* repo, int (^block)(git_su
 @interface GCRepository ()
 @property(nonatomic, readonly) git_repository* private NS_RETURNS_INNER_POINTER;
 @property(nonatomic, readonly) NSUInteger lastUpdatedTips;  // Reset before fetching and updated during fetching
+@property(nonatomic, readonly) NSMutableString* lastTransportMessages;  // Reset before each transfer and appended to from remote sideband messages during the transfer
 - (instancetype)initWithRepository:(git_repository*)repository error:(NSError**)error;
 - (NSString*)privateTemporaryFilePath;
 #if DEBUG
